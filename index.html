@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4EFE6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stillpoint">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Stillpoint · meditate, breathe, sleep</title>
+<style>
+:root{
+  --bg:#F4EFE6; --card:#FFFFFF; --ink:#22312B; --muted:#6B7A72; --line:rgba(34,49,43,.08);
+  --sage:#5F8B74; --clay:#D9835F; --sky:#6F9CC4; --plum:#8C7BAE; --sand:#E9DFCF; --gold:#D8A848;
+  --night:#121a2b; --night-2:#1d2640; --night-ink:#E6E9F2; --night-muted:#98A2BC;
+  --r:22px;
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#E4DDD0;color:var(--ink);display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit}
+#app{position:relative;width:100%;max-width:430px;height:100dvh;background:var(--bg);overflow:hidden;overflow:clip;display:flex;flex-direction:column;transition:background .4s}
+@media (min-width:500px){ body{align-items:center} #app{height:min(880px,96dvh);border-radius:36px;box-shadow:0 30px 80px rgba(34,49,43,.2)} }
+main{flex:1;overflow-y:auto;padding:28px 20px 120px;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.view{display:none}.view.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+h2{font-size:18px;font-weight:700;margin:28px 0 12px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-size:13px;font-weight:500;color:var(--muted)}
+.eyebrow{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:15px;margin-top:6px;line-height:1.45}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;box-shadow:0 2px 10px var(--line);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--clay);display:block}
+
+/* hero */
+.hero{margin-top:22px;border-radius:28px;padding:22px;color:#fff;position:relative;overflow:hidden;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--c);text-align:left;width:100%}
+.hero .art{position:absolute;inset:0;opacity:.9}
+.hero > *:not(.art){position:relative}
+.hero .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.hero .t{font-size:26px;font-weight:700;margin:6px 0 4px}
+.hero .d{font-size:14px;opacity:.9}
+.hero .go{position:absolute;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+
+/* chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{padding:10px 16px;border-radius:999px;background:var(--card);font-size:14px;font-weight:600;box-shadow:0 2px 8px var(--line);white-space:nowrap;transition:all .2s}
+.chip.on{background:var(--ink);color:#fff}
+.checkin{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 2px 14px var(--line)}
+.checkin p{font-weight:700;margin-bottom:12px}
+.checkin .chip{background:var(--bg);box-shadow:none}
+.checkin .chip.on{background:var(--sage);color:#fff}
+.rec{margin-top:14px;font-size:14px;color:var(--muted);display:none}
+.rec.show{display:block;animation:fade .3s}
+.rec button{color:var(--sage);font-weight:700;text-decoration:underline}
+
+/* cards */
+.row{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:2px 20px 8px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row .card{flex:0 0 150px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{text-align:left;display:block;width:100%}
+.card .art{aspect-ratio:1/1;border-radius:20px;background:var(--c);overflow:hidden;position:relative;transition:transform .2s}
+.card:active .art{transform:scale(.97)}
+.card .t{font-weight:700;font-size:15px;margin-top:8px}
+.card .d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qbtn{background:var(--card);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;text-align:left;box-shadow:0 2px 10px var(--line)}
+.qbtn b{display:block;font-size:14px}.qbtn span{font-size:12px;color:var(--muted)}
+.qbtn .dot{width:38px;height:38px;border-radius:12px;flex:none;background:var(--c)}
+.search{width:100%;margin:18px 0 14px;padding:14px 16px;border-radius:16px;border:0;background:var(--card);box-shadow:0 2px 10px var(--line);outline:none;color:var(--ink)}
+.empty{color:var(--muted);text-align:center;padding:40px 0;grid-column:1/-1}
+
+/* sleep (dark) */
+#app.dark{background:var(--night);color:var(--night-ink)}
+#app.dark .sub,#app.dark .eyebrow,#app.dark .card .d,#app.dark h2 small{color:var(--night-muted)}
+.list{display:flex;flex-direction:column;gap:10px}
+.li{display:flex;gap:14px;align-items:center;background:var(--night-2);border-radius:18px;padding:12px;text-align:left;width:100%}
+.li .art{width:64px;height:64px;border-radius:14px;background:var(--c);overflow:hidden;flex:none}
+.li b{display:block;font-size:15px}.li span{font-size:13px;color:var(--night-muted)}
+.moon{margin:18px 0 4px;height:120px;border-radius:24px;background:radial-gradient(circle at 78% 30%,#f5e9c8 0 22px,transparent 23px),radial-gradient(circle at 74% 26%,var(--night-2) 0 22px,transparent 23px),linear-gradient(160deg,#2a3560,#121a2b);position:relative;overflow:hidden}
+.moon::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 40% 60%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60% 20%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 12% 75%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 52% 85%,#fff7 50%,transparent 51%),radial-gradient(1.2px 1.2px at 88% 70%,#fff7 50%,transparent 51%)}
+
+/* profile */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stat{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 2px 10px var(--line)}
+.stat b{font-size:26px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.cal{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 2px 10px var(--line)}
+.cal .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .wk + .wk{margin-top:6px}
+.cal .dw{font-size:11px;color:var(--muted);text-align:center;margin-bottom:4px}
+.cal .d{aspect-ratio:1;border-radius:8px;background:var(--bg)}
+.cal .d.l1{background:#BFD6C7}.cal .d.l2{background:#8DB59D}.cal .d.l3{background:var(--sage)}
+.cal .d.today{outline:2px solid var(--ink);outline-offset:1px}
+.set{background:var(--card);border-radius:var(--r);box-shadow:0 2px 10px var(--line);overflow:hidden}
+.set > *{display:flex;justify-content:space-between;align-items:center;padding:16px;width:100%;text-align:left}
+.set > * + *{border-top:1px solid var(--line)}
+.toggle{width:46px;height:28px;border-radius:999px;background:#d5d0c6;position:relative;transition:.2s;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}
+.toggle.on{background:var(--sage)}.toggle.on::after{left:21px}
+.danger{color:#B4553A;font-weight:600}
+.moods{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.moods div{display:flex;justify-content:space-between;background:var(--card);padding:12px 14px;border-radius:14px}
+.moods span{color:var(--muted)}
+
+/* tabs */
+nav.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:10px 8px calc(16px + env(safe-area-inset-bottom));background:rgba(244,239,230,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:5;transition:background .4s}
+#app.dark nav.tabs{background:rgba(18,26,43,.88);border-color:#ffffff12}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 12px;border-radius:12px}
+#app.dark nav.tabs button{color:var(--night-muted)}
+nav.tabs button.on{color:var(--ink)}
+#app.dark nav.tabs button.on{color:#fff}
+nav.tabs svg{width:24px;height:24px}
+
+/* sheet */
+.sheet-bg{position:absolute;inset:0;background:rgba(20,26,24,.4);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);color:var(--ink);border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:11;max-height:88%;overflow-y:auto}
+.sheet.open{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:9px;background:#0002;margin:0 auto 14px}
+.sheet .banner{height:150px;border-radius:22px;background:var(--c);overflow:hidden;margin-bottom:16px}
+.sheet h3{font-size:24px}
+.sheet .lbl{font-size:13px;font-weight:700;color:var(--muted);margin:18px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.sheet .chip{background:var(--card)}
+.sheet .chip.on{background:var(--ink);color:#fff}
+.cta{margin-top:22px;width:100%;padding:17px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:16px}
+
+/* player */
+.player{position:absolute;inset:0;z-index:20;color:#fff;display:flex;flex-direction:column;align-items:center;padding:24px 24px calc(36px + env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 30%,color-mix(in srgb,var(--c) 88%,#fff),color-mix(in srgb,var(--c) 55%,#0b1220)),var(--c);transform:translateY(100%);visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+.player.open{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.player .bar{width:100%;display:flex;justify-content:space-between;align-items:center}
+.player .x{width:42px;height:42px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-size:18px}
+.player .pt{font-weight:700;font-size:15px;opacity:.9;text-align:center}
+.stage{position:relative;width:300px;height:300px;margin:auto 0 0;display:grid;place-items:center;flex:none}
+.stage svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.orb{width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffcc,#ffffff40 55%,#ffffff18);box-shadow:0 0 80px #ffffff55, inset 0 0 40px #ffffff40;will-change:transform}
+.phase{position:absolute;text-align:center;font-weight:700;font-size:20px;text-shadow:0 1px 8px #0003}
+.phase small{display:block;font-size:34px;font-weight:600;opacity:.9}
+.cue{min-height:72px;max-width:320px;text-align:center;font-size:18px;line-height:1.45;margin:28px 0 auto;transition:opacity .6s}
+.time{display:flex;justify-content:space-between;width:100%;max-width:300px;font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
+.controls{display:flex;align-items:center;gap:28px;margin-top:18px}
+.controls .sm{width:48px;height:48px;border-radius:50%;background:#ffffff22;display:grid;place-items:center}
+.controls .sm.off{opacity:.45}
+.controls .play{width:76px;height:76px;border-radius:50%;background:#fff;color:#1d2a24;display:grid;place-items:center;box-shadow:0 10px 30px #0003}
+.controls svg{width:22px;height:22px}.controls .play svg{width:30px;height:30px}
+.done{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;background:inherit}
+.done.show{display:flex;animation:fade .5s}
+.done h3{font-size:30px;margin:20px 0 8px}
+.done p{opacity:.9}
+.done .chips{justify-content:center;margin-top:16px}
+.done .chip{background:#ffffff26;color:#fff;box-shadow:none}
+.done .chip.on{background:#fff;color:#1d2a24}
+.done .cta{background:#fff;color:#1d2a24;max-width:320px}
+.badge{width:96px;height:96px;border-radius:50%;background:#ffffff30;display:grid;place-items:center;font-size:36px;font-weight:700}
+
+/* onboarding */
+.onb{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:56px 26px calc(32px + env(safe-area-inset-bottom));transition:opacity .4s}
+.onb.hide{opacity:0;pointer-events:none}
+.onb .logo{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--bg) 0 14px,var(--sage) 15px 25px,#A8C5B2 26px 36px)}
+.onb h1{margin-top:28px;font-size:34px}
+.onb .step{display:none;flex:1;flex-direction:column}
+.onb .step.on{display:flex;animation:fade .4s}
+.onb input{margin-top:26px;width:100%;padding:16px;border-radius:16px;border:2px solid transparent;background:var(--card);outline:none;font-size:17px}
+.onb input:focus{border-color:var(--sage)}
+.goals{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.goal{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:16px;text-align:left;border:2px solid transparent}
+.goal.on{border-color:var(--sage)}
+.goal i{width:40px;height:40px;border-radius:12px;background:var(--c);flex:none}
+.goal b{display:block}.goal span{font-size:13px;color:var(--muted)}
+.onb .cta{margin-top:auto}
+.onb .cta:disabled{opacity:.35}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="main">
+    <section class="view active" data-view="today" id="v-today"></section>
+    <section class="view" data-view="explore" id="v-explore"></section>
+    <section class="view" data-view="sleep" id="v-sleep"></section>
+    <section class="view" data-view="profile" id="v-profile"></section>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <button class="on" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Today</button>
+    <button data-tab="explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore</button>
+    <button data-tab="sleep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Sleep</button>
+    <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>You</button>
+  </nav>
+
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet" id="sheet"></div>
+
+  <section class="player" id="player">
+    <div class="bar">
+      <button class="x" id="pClose" aria-label="Close">✕</button>
+      <div class="pt" id="pTitle"></div>
+      <div style="width:42px"></div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="none" stroke="#ffffff22" stroke-width="4"/><circle id="ring" cx="150" cy="150" r="140" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="879.65" stroke-dashoffset="879.65"/></svg>
+      <div class="orb" id="orb"></div>
+      <div class="phase" id="phase"></div>
+    </div>
+    <p class="cue" id="cue"></p>
+    <div class="time"><span id="tEl">0:00</span><span id="tRem">-0:00</span></div>
+    <div class="controls">
+      <button class="sm" id="pVoice" aria-label="Voice guidance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></button>
+      <button class="play" id="pPlay" aria-label="Play or pause"></button>
+      <button class="sm" id="pSound" aria-label="Background sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+    </div>
+    <div class="done" id="pDone"></div>
+  </section>
+
+  <div class="onb" id="onb">
+    <div class="step on" data-step="0">
+      <div class="logo"></div>
+      <h1>Welcome to Stillpoint</h1>
+      <p class="sub">A few quiet minutes a day. Guided meditations, breathwork and sounds for sleep.</p>
+      <input id="onbName" placeholder="What should we call you?" maxlength="24" autocomplete="given-name">
+      <button class="cta" id="onbNext" disabled>Continue</button>
+    </div>
+    <div class="step" data-step="1">
+      <h1 style="margin-top:0">What brings you here?</h1>
+      <p class="sub">We'll shape your Today page around it. You can change this any time.</p>
+      <div class="goals" id="onbGoals"></div>
+      <button class="cta" id="onbDone" disabled>Start practising</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Content ---------- */
+const PALETTE = {sage:'#5F8B74', clay:'#D9835F', sky:'#6F9CC4', plum:'#8C7BAE', gold:'#D8A848', teal:'#4E9A97', rose:'#C9787F', ink:'#2B3A55', deep:'#3A4A7A'};
+
+const SESSIONS = [
+  {id:'arrive', type:'meditate', title:'Arriving', tags:['basics','focus'], color:PALETTE.sage, mins:[3,5,10], sound:'none',
+   desc:'A simple first practice. Settle the body, find the breath, and let the mind come along at its own pace.',
+   script:['Find a comfortable seat, and let your eyes close if that feels okay.','Take a slow breath in through the nose… and a long breath out.','Notice the weight of your body. Let the chair or floor hold you.','Now let the breath find its own rhythm. No need to control it.','Feel the rise… and the fall.','When the mind wanders, and it will, simply notice where it went, and come back to the breath.','That noticing is the practice. Nothing to get right.','Rest here a little longer.','Begin to widen your attention: sounds in the room, the air on your skin.','When you are ready, gently open your eyes.']},
+  {id:'knot', type:'meditate', title:'Loosening the Knot', tags:['stress'], color:PALETTE.clay, mins:[5,10,15], sound:'rain',
+   desc:'For tight shoulders and a busy chest. Find where stress is sitting, and let it soften.',
+   script:['Let yourself arrive. Nothing needs your attention for these few minutes.','Breathe in deeply… and sigh it out through the mouth.','Scan for tension: the jaw, the shoulders, the hands.','Wherever you find tightness, imagine the breath flowing into that space.','On each out-breath, let that place soften a little. Even one percent counts.','If thoughts arrive about what you have to do, label them gently: planning. And return.','Notice the ground beneath you. Steady. Unbothered.','Let the breath be slow and long on the way out.','Stress is a visitor, not who you are.','Take one more full breath, and carry this softness with you.']},
+  {id:'desk', type:'meditate', title:'Clear Desk Mind', tags:['focus','work'], color:PALETTE.sky, mins:[3,5,10], sound:'hum',
+   desc:'A short reset before deep work. Gather scattered attention into one point.',
+   script:['Sit upright, alert but relaxed.','Bring your attention to the tip of the nose, where the air enters.','Count each out-breath: one… two… up to ten, then start again.','If you lose count, no problem. Begin again at one.','Notice how attention narrows, like a lens focusing.','Let distractions pass like cars outside a window.','Now set an intention for the work ahead: one thing, done well.','Take a final breath, and open your eyes, ready.']},
+  {id:'warm', type:'meditate', title:'Warm Light', tags:['kindness','low'], color:PALETTE.rose, mins:[5,10], sound:'hum',
+   desc:'A kindness practice. Offer yourself the same warmth you would give a friend.',
+   script:['Settle in, and place a hand on your heart if you like.','Feel the warmth of your hand, the gentle movement of breathing.','Bring to mind someone who makes you smile. Notice how that feels.','Now silently offer them: may you be happy, may you be at ease.','Turn that same wish toward yourself: may I be happy, may I be at ease.','If it feels awkward, that is okay. Just let the words be there.','Widen the circle: people you know, people you don\'t.','May we all be well.','Rest in this warmth for a few more breaths.']},
+  {id:'noting', type:'meditate', title:'Just Noticing', tags:['anxiety','stress'], color:PALETTE.plum, mins:[5,10], sound:'ocean',
+   desc:'For an anxious, racing mind. Step back and watch thoughts go by without chasing them.',
+   script:['Get comfortable, and take three slow breaths.','Imagine sitting by a road, watching traffic pass.','Thoughts are the cars. You don\'t need to jump in any of them.','When a thought appears, label it softly: thinking. Then let it go by.','If a feeling shows up, label it: feeling.','Notice the space between thoughts. Rest there.','You are the one watching, steady and still.','Bring your attention back to the body and the breath.','Gently return to the room.']},
+  {id:'tide', type:'meditate', title:'Morning Tide', tags:['energy','basics'], color:PALETTE.gold, mins:[3,5], sound:'ocean',
+   desc:'A bright way to begin the day. Wake up the body and set the tone.',
+   script:['Good morning. Sit tall, and let your shoulders drop.','Breathe in through the nose, filling the belly, ribs and chest.','Let it go slowly. Feel the body waking.','Notice three things you can hear right now.','Bring to mind one thing you are looking forward to today.','Let that feeling spread through you.','Take a final energising breath… and begin your day.']},
+  {id:'box', type:'breath', title:'Box Breathing', tags:['stress','focus','breathe'], color:PALETTE.teal, mins:[1,3,5], sound:'none', pattern:[4,4,4,4],
+   desc:'Inhale, hold, exhale, hold: four counts each. A steadying rhythm used to stay calm under pressure.'},
+  {id:'478', type:'breath', title:'4-7-8 Unwind', tags:['sleep','anxiety','breathe'], color:PALETTE.deep, mins:[1,3,5], sound:'none', pattern:[4,7,8,0],
+   desc:'A long exhale signals the body to slow down. Lovely before bed.'},
+  {id:'even', type:'breath', title:'Even Breath', tags:['energy','basics','breathe'], color:PALETTE.sage, mins:[1,3,5], sound:'ocean', pattern:[5,0,5,0],
+   desc:'Five in, five out. Smooth and balanced, about six breaths a minute.'},
+  {id:'scan', type:'meditate', title:'Body Scan for Sleep', tags:['sleep'], color:PALETTE.ink, mins:[10,20], sound:'wind', night:true,
+   desc:'Travel slowly from toes to crown, letting each part of the body grow heavy and still.',
+   script:['Lie down and let the bed take your full weight.','Take a long breath in… and let it out with a sigh.','Bring your attention to your feet. Let them feel heavy and warm.','Moving up to your calves and knees. Letting go.','Your thighs and hips, sinking into the mattress.','Your belly rising and falling, slow and soft.','Your chest, your shoulders, melting down.','Your arms and hands, heavy, still.','Your neck, your jaw, your forehead, smooth.','Your whole body, resting, quiet.','There is nothing left to do today.','Let yourself drift…']},
+  {id:'countdown', type:'meditate', title:'Counting Down the Day', tags:['sleep'], color:PALETTE.plum, mins:[10,15], sound:'rain', night:true,
+   desc:'Replay the day gently, then let it go. Count slowly down into sleep.',
+   script:['Settle into bed, and let your eyes close.','Think back to this morning, without judging. Just watching.','Let the day play out like a film, scene by scene.','Notice a moment you are grateful for. Rest there briefly.','Now let the film fade.','We\'ll count down slowly from twenty. Let each number take you deeper.','Twenty… nineteen… eighteen…','If you lose count, that\'s fine. Let it go.','Ten… nine… eight…','Softer… slower… sleep.']},
+  {id:'s-rain', type:'sound', title:'Soft Rain', tags:['sleep','sounds'], color:'#4B5D7A', mins:[15,30,60], sound:'rain', night:true, desc:'Steady rain on a quiet night. Fades out when the timer ends.'},
+  {id:'s-ocean', type:'sound', title:'Slow Ocean', tags:['sleep','sounds'], color:'#2F6B79', mins:[15,30,60], sound:'ocean', night:true, desc:'Long waves rolling in and out. Fades out when the timer ends.'},
+  {id:'s-wind', type:'sound', title:'Night Wind', tags:['sleep','sounds'], color:'#5B5486', mins:[15,30,60], sound:'wind', night:true, desc:'A gentle wind moving through trees. Fades out when the timer ends.'},
+  {id:'s-hum', type:'sound', title:'Low Hum', tags:['sleep','sounds','focus'], color:'#3A4A7A', mins:[15,30,60], sound:'hum', night:true, desc:'A warm, slowly shifting drone. Good for sleep or deep focus.'},
+];
+const GOALS = [
+  {id:'stress', t:'Stress less', d:'Calm the body, soften tension', c:PALETTE.clay},
+  {id:'sleep', t:'Sleep better', d:'Wind down and drift off', c:PALETTE.deep},
+  {id:'focus', t:'Focus more', d:'Clear the mind for work', c:PALETTE.sky},
+  {id:'basics', t:'Learn to meditate', d:'Start with the basics', c:PALETTE.sage},
+];
+const MOODS = [
+  {id:'calm', t:'Calm', rec:'desk', why:'Feeling settled? Put that steadiness to work.'},
+  {id:'tense', t:'Tense', rec:'knot', why:'Let\'s find where that tension sits and soften it.'},
+  {id:'anxious', t:'Anxious', rec:'box', why:'A steady breath rhythm can quiet a racing mind.'},
+  {id:'low', t:'Low', rec:'warm', why:'Be gentle with yourself today. Try a kindness practice.'},
+  {id:'tired', t:'Tired', rec:'even', why:'A few even breaths can bring back a little energy.'},
+];
+const SOUNDS = {none:'Silence', rain:'Rain', ocean:'Ocean', wind:'Wind', hum:'Low hum'};
+const CATS = [['all','All'],['stress','Stress'],['focus','Focus'],['sleep','Sleep'],['breathe','Breathe'],['kindness','Kindness'],['basics','Basics']];
+const byId = id => SESSIONS.find(s => s.id === id);
+
+/* ---------- State ---------- */
+const KEY = 'stillpoint.v1';
+const DEFAULTS = {name:'', goal:'basics', log:[], moods:[], voice:true, onboarded:false};
+let S;
+try { S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = {...DEFAULTS}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const z = n => String(n).padStart(2,'0');
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+const fmt = sec => { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec/60)}:${z(sec%60)}`; };
+
+function streak(){
+  const days = new Set(S.log.map(l => l.date));
+  const d = new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate()-1);
+  let n = 0;
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+const totalMins = () => S.log.reduce((a,l) => a + l.mins, 0);
+
+/* ---------- Art (generative, deterministic per session) ---------- */
+function hash(str){ let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function art(s){
+  let h = hash(s.id); const r = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 1000) / 1000;
+  const kind = s.type;
+  let shapes = '';
+  if (kind === 'breath') {
+    for (let i = 4; i >= 1; i--) shapes += `<circle cx="50" cy="55" r="${i*11}" fill="#fff" opacity="${0.07 + (4-i)*0.05}"/>`;
+  } else if (kind === 'sound') {
+    for (let i = 0; i < 4; i++) { const y = 40 + i*14; shapes += `<path d="M-5 ${y} Q 25 ${y-10-r()*8} 50 ${y} T 105 ${y}" stroke="#fff" stroke-width="3" fill="none" opacity="${0.15 + i*0.08}"/>`; }
+  } else {
+    for (let i = 0; i < 3; i++) shapes += `<circle cx="${15 + r()*70}" cy="${15 + r()*70}" r="${18 + r()*26}" fill="#fff" opacity="${0.1 + r()*0.14}"/>`;
+    shapes += `<circle cx="${30 + r()*40}" cy="${30 + r()*40}" r="10" fill="#fff" opacity=".55"/>`;
+  }
+  if (s.night) shapes += `<circle cx="78" cy="22" r="7" fill="#F5E9C8" opacity=".85"/>`;
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">${shapes}</svg>`;
+}
+const label = s => ({meditate:'Meditation', breath:'Breathwork', sound:'Soundscape'})[s.type];
+const range = s => s.mins.length > 1 ? `${s.mins[0]}–${s.mins[s.mins.length-1]} min` : `${s.mins[0]} min`;
+const card = s => `<button class="card" data-open="${s.id}" style="--c:${s.color}"><div class="art">${art(s)}</div><div class="t">${s.title}</div><div class="d">${label(s)} · ${range(s)}</div></button>`;
+const li = s => `<button class="li" data-open="${s.id}" style="--c:${s.color}"><div class="art">${art(s)}</div><div><b>${s.title}</b><span>${label(s)} · ${range(s)}</span></div></button>`;
+
+/* ---------- Views ---------- */
+function greeting(){ const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+function dailyPick(){
+  const pool = SESSIONS.filter(s => s.type !== 'sound' && (s.tags.includes(S.goal) || s.tags.includes('basics')));
+  const day = Math.floor(Date.now() / 864e5);
+  return pool[day % pool.length];
+}
+function renderToday(){
+  const pick = dailyPick(), st = streak();
+  const goalRow = SESSIONS.filter(s => s.tags.includes(S.goal) && s.id !== pick.id);
+  const todayMood = S.moods.find(m => m.date === dayKey() && m.kind === 'before');
+  $('#v-today').innerHTML = `
+    <div class="top">
+      <div><div class="eyebrow">${greeting()}</div><h1>${esc(S.name || 'friend')}</h1></div>
+      <div class="pill"><i></i>${st} day${st === 1 ? '' : 's'}</div>
+    </div>
+    <button class="hero" data-open="${pick.id}" style="--c:${pick.color}">
+      <div class="art">${art(pick)}</div>
+      <div class="tag">Today's practice</div>
+      <div class="t">${pick.title}</div>
+      <div class="d">${label(pick)} · ${range(pick)}</div>
+      <div class="go"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#22312B"/></svg></div>
+    </button>
+    <h2>Check in</h2>
+    <div class="checkin">
+      <p>How are you arriving today?</p>
+      <div class="chips" id="moodChips">${MOODS.map(m => `<button class="chip${todayMood && todayMood.val === m.id ? ' on' : ''}" data-mood="${m.id}">${m.t}</button>`).join('')}</div>
+      <div class="rec" id="moodRec"></div>
+    </div>
+    <h2>Quick reset</h2>
+    <div class="quick">
+      <button class="qbtn" data-open="even" data-mins="1" style="--c:${PALETTE.teal}"><span class="dot"></span><div><b>1-min breath</b><span>Even breathing</span></div></button>
+      <button class="qbtn" data-open="s-rain" style="--c:#4B5D7A"><span class="dot"></span><div><b>Sleep sounds</b><span>Rain, ocean, wind</span></div></button>
+    </div>
+    ${goalRow.length ? `<h2>For you <small>${GOALS.find(g => g.id === S.goal)?.t || ''}</small></h2><div class="row">${goalRow.map(card).join('')}</div>` : ''}
+  `;
+  if (todayMood) showRec(todayMood.val);
+}
+function showRec(moodId){
+  const m = MOODS.find(x => x.id === moodId), s = byId(m.rec), el = $('#moodRec');
+  el.innerHTML = `${m.why} <button data-open="${s.id}">Try ${s.title} →</button>`;
+  el.classList.add('show');
+}
+let filter = 'all', query = '';
+function renderExplore(){
+  $('#v-explore').innerHTML = `
+    <h1>Explore</h1>
+    <p class="sub">Meditations, breathwork and sounds.</p>
+    <input class="search" id="q" placeholder="Search" value="${esc(query)}">
+    <div class="chips scroll" id="cats">${CATS.map(([id,t]) => `<button class="chip${filter === id ? ' on' : ''}" data-cat="${id}">${t}</button>`).join('')}</div>
+    <div class="grid" id="exGrid" style="margin-top:16px"></div>`;
+  renderGrid();
+}
+function renderGrid(){
+  const q = query.trim().toLowerCase();
+  const list = SESSIONS.filter(s => (filter === 'all' || s.tags.includes(filter)) && (!q || (s.title + ' ' + s.desc + ' ' + s.tags.join(' ')).toLowerCase().includes(q)));
+  $('#exGrid').innerHTML = list.length ? list.map(card).join('') : `<div class="empty">Nothing matches “${esc(query)}”.</div>`;
+}
+function renderSleep(){
+  const winds = SESSIONS.filter(s => s.night && s.type !== 'sound').concat(byId('478'));
+  const sounds = SESSIONS.filter(s => s.type === 'sound');
+  $('#v-sleep').innerHTML = `
+    <div class="eyebrow">Tonight</div><h1>Wind down</h1>
+    <div class="moon"></div>
+    <h2>Sleep practices</h2>
+    <div class="list">${winds.map(li).join('')}</div>
+    <h2>Soundscapes <small>with sleep timer</small></h2>
+    <div class="grid">${sounds.map(card).join('')}</div>`;
+}
+function renderProfile(){
+  const st = streak(), tm = totalMins();
+  const days = {}; S.log.forEach(l => days[l.date] = (days[l.date] || 0) + l.mins);
+  const today = new Date();
+  // 28 days ending today, so the last cell is always today
+  const cells = [];
+  for (let i = 27; i >= 0; i--) { const d = new Date(today); d.setDate(today.getDate() - i); const k = dayKey(d), m = days[k] || 0; cells.push(`<div class="d${m ? (m >= 15 ? ' l3' : m >= 5 ? ' l2' : ' l1') : ''}${i === 0 ? ' today' : ''}" title="${k}: ${m} min"></div>`); }
+  const dows = []; for (let i = 6; i >= 0; i--) { const d = new Date(today); d.setDate(today.getDate() - i); dows.push(`<div class="dw">${'SMTWTFS'[d.getDay()]}</div>`); }
+  const weeks = [0,1,2,3].map(w => `<div class="wk">${cells.slice(w*7, w*7+7).join('')}</div>`).join('');
+  const moodName = id => MOODS.find(m => m.id === id)?.t || id;
+  const recentMoods = S.moods.slice(-5).reverse();
+  $('#v-profile').innerHTML = `
+    <div class="eyebrow">Your practice</div><h1>${esc(S.name || 'You')}</h1>
+    <div class="stats">
+      <div class="stat"><b>${st}</b><span>day streak</span></div>
+      <div class="stat"><b>${S.log.length}</b><span>sessions</span></div>
+      <div class="stat"><b>${tm}</b><span>minutes</span></div>
+    </div>
+    <h2>Last 4 weeks</h2>
+    <div class="cal"><div class="wk">${dows.join('')}</div>${weeks}</div>
+    ${recentMoods.length ? `<h2>Mood log</h2><div class="moods">${recentMoods.map(m => `<div><b>${moodName(m.val)}</b><span>${m.kind === 'after' ? 'after a session' : 'check-in'} · ${m.date}</span></div>`).join('')}</div>` : ''}
+    <h2>Settings</h2>
+    <div class="set">
+      <button id="setVoice"><span>Voice guidance</span><span class="toggle${S.voice ? ' on' : ''}"></span></button>
+      <button id="setGoal"><span>Goal</span><span style="color:var(--muted)">${GOALS.find(g => g.id === S.goal)?.t || ''} ›</span></button>
+      ${installRow()}
+      <button id="setReset" class="danger">Reset all data</button>
+    </div>
+    <p class="sub" style="text-align:center;margin-top:24px;font-size:12px">Stillpoint keeps everything on this device.</p>`;
+}
+const RENDER = {today:renderToday, explore:renderExplore, sleep:renderSleep, profile:renderProfile};
+let tab = 'today';
+function go(t){
+  tab = t;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.view === t));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#app').classList.toggle('dark', t === 'sleep');
+  document.querySelector('meta[name=theme-color]').content = t === 'sleep' ? '#121a2b' : '#F4EFE6';
+  RENDER[t]();
+  $('#main').scrollTop = 0;
+}
+
+/* ---------- Detail sheet ---------- */
+let sel = {};
+function openSheet(id, mins){
+  const s = byId(id); if (!s) return;
+  sel = {id, mins: mins && s.mins.includes(+mins) ? +mins : s.mins[Math.min(1, s.mins.length-1)], sound: s.sound};
+  if (mins && !s.mins.includes(+mins)) sel.mins = +mins;
+  drawSheet();
+  $('#sheet').classList.add('open'); $('#sheetBg').classList.add('open');
+}
+function drawSheet(){
+  const s = byId(sel.id);
+  const minsOpts = [...new Set([...s.mins, sel.mins])].sort((a,b) => a-b);
+  $('#sheet').innerHTML = `
+    <div class="grab"></div>
+    <div class="banner" style="--c:${s.color}">${art(s)}</div>
+    <div class="eyebrow">${label(s)}</div>
+    <h3>${s.title}</h3>
+    <p class="sub">${s.desc}</p>
+    <div class="lbl">${s.type === 'sound' ? 'Sleep timer' : 'Length'}</div>
+    <div class="chips">${minsOpts.map(m => `<button class="chip${m === sel.mins ? ' on' : ''}" data-mins="${m}">${m} min</button>`).join('')}</div>
+    ${s.type !== 'sound' ? `<div class="lbl">Background</div><div class="chips">${Object.entries(SOUNDS).map(([k,t]) => `<button class="chip${k === sel.sound ? ' on' : ''}" data-sound="${k}">${t}</button>`).join('')}</div>` : ''}
+    <button class="cta" id="begin">Begin</button>`;
+}
+function closeSheet(){ $('#sheet').classList.remove('open'); $('#sheetBg').classList.remove('open'); }
+
+/* ---------- Audio (all generated, no files) ---------- */
+const A = {ctx:null, master:null, amb:null};
+function ac(){
+  if (!A.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; A.ctx = new C(); A.master = A.ctx.createGain(); A.master.gain.value = .9; A.master.connect(A.ctx.destination); }
+  if (A.ctx.state === 'suspended') A.ctx.resume();
+  return A.ctx;
+}
+function noise(kind){
+  const c = A.ctx, len = c.sampleRate * 6, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random()*2 - 1; if (kind === 'brown') { last = (last + .02*w) / 1.02; d[i] = last * 3.5; } else d[i] = w * .5; }
+  const s = c.createBufferSource(); s.buffer = b; s.loop = true; return s;
+}
+function startAmbient(kind){
+  stopAmbient(.3);
+  const c = ac(); if (!c || !kind || kind === 'none') return;
+  const t = c.currentTime, out = c.createGain();
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 4); out.connect(A.master);
+  const nodes = [], src = n => (nodes.push(n), n);
+  const filt = (type, f, q) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; if (q) n.Q.value = q; return n; };
+  const gain = v => { const g = c.createGain(); g.gain.value = v; return g; };
+  if (kind === 'rain') {
+    src(noise('white')).connect(filt('highpass', 500)).connect(filt('lowpass', 5000)).connect(gain(.2)).connect(out);
+    src(noise('brown')).connect(gain(.35)).connect(out);
+  } else if (kind === 'ocean') {
+    const lp = filt('lowpass', 600), g = gain(.45), lfo = src(c.createOscillator());
+    lfo.frequency.value = .085; lfo.connect(gain(.35)).connect(g.gain); lfo.connect(gain(350)).connect(lp.frequency);
+    src(noise('brown')).connect(lp).connect(g).connect(out);
+  } else if (kind === 'wind') {
+    const bp = filt('bandpass', 450, .9), lfo = src(c.createOscillator());
+    lfo.frequency.value = .055; lfo.connect(gain(260)).connect(bp.frequency);
+    src(noise('white')).connect(bp).connect(gain(.55)).connect(out);
+  } else if (kind === 'hum') {
+    const lp = filt('lowpass', 700), lfo = src(c.createOscillator());
+    lfo.frequency.value = .04; lfo.connect(gain(250)).connect(lp.frequency); lp.connect(out);
+    [[110,.16,'sine'],[164.9,.09,'sine'],[220.7,.05,'triangle'],[55,.12,'sine']].forEach(([f,v,tp]) => { const o = src(c.createOscillator()); o.type = tp; o.frequency.value = f; o.connect(gain(v)).connect(lp); });
+  }
+  nodes.forEach(n => n.start());
+  A.amb = {out, nodes};
+}
+function stopAmbient(fade = 1.5){
+  if (!A.amb) return;
+  const {out, nodes} = A.amb; A.amb = null;
+  const t = A.ctx.currentTime;
+  out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + fade);
+  setTimeout(() => { nodes.forEach(n => { try { n.stop(); } catch {} }); out.disconnect(); }, fade * 1000 + 100);
+}
+function bell(){
+  const c = ac(); if (!c) return; const t = c.currentTime;
+  [[1,.22],[2.01,.08],[2.76,.07],[5.4,.025]].forEach(([m,v]) => {
+    const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 392 * m;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + 6 / Math.sqrt(m));
+    o.connect(g).connect(A.master); o.start(t); o.stop(t + 7);
+  });
+}
+function say(text){
+  if (!S.voice || !('speechSynthesis' in window) || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.rate = .86; u.pitch = .95; u.volume = .9;
+  speechSynthesis.speak(u);
+}
+const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+
+/* ---------- Player ---------- */
+const P = {};
+const C = 2 * Math.PI * 140;
+const PHASES = ['Breathe in','Hold','Breathe out','Hold'];
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+function startSession(){
+  const s = byId(sel.id);
+  Object.assign(P, {s, total: sel.mins * 60, elapsed: 0, running: true, cue: -1, phase: -1, done: false, logged: false, sound: sel.sound});
+  const pl = $('#player'); pl.style.setProperty('--c', s.color);
+  $('#pTitle').textContent = s.title;
+  $('#pDone').classList.remove('show');
+  $('#cue').textContent = s.type === 'breath' ? 'Follow the circle.' : s.type === 'sound' ? `${SOUNDS[s.sound]} · fades out after ${sel.mins} min` : '';
+  $('#phase').innerHTML = '';
+  $('#pPlay').innerHTML = ICON_PAUSE;
+  $('#pVoice').classList.toggle('off', !S.voice);
+  $('#pSound').classList.toggle('off', P.sound === 'none');
+  $('#pVoice').style.visibility = s.type === 'sound' ? 'hidden' : '';
+  closeSheet(); pl.classList.add('open');
+  bell(); startAmbient(P.sound);
+  cancelAnimationFrame(P.raf); P.last = performance.now(); P.raf = requestAnimationFrame(tick);
+}
+const ease = f => .5 - .5 * Math.cos(Math.PI * f);
+function tick(now){
+  const dt = (now - P.last) / 1000; P.last = now;
+  if (P.running) P.elapsed = Math.min(P.total, P.elapsed + dt);
+  draw();
+  if (P.elapsed >= P.total) return finish();
+  P.raf = requestAnimationFrame(tick);
+}
+function draw(){
+  const t = P.elapsed, s = P.s;
+  $('#ring').style.strokeDashoffset = C * (1 - t / P.total);
+  $('#tEl').textContent = fmt(t); $('#tRem').textContent = '-' + fmt(P.total - t);
+  let scale;
+  if (s.type === 'breath') {
+    const pat = s.pattern, cyc = pat.reduce((a,b) => a+b, 0);
+    let x = t % cyc, i = 0;
+    while (i < 3 && x >= pat[i]) { x -= pat[i]; i++; }
+    const f = pat[i] ? x / pat[i] : 1;
+    scale = i === 0 ? .55 + .45 * ease(f) : i === 1 ? 1 : i === 2 ? 1 - .45 * ease(f) : .55;
+    $('#phase').innerHTML = `${PHASES[i]}<small>${Math.max(1, Math.ceil(pat[i] - x))}</small>`;
+    if (i !== P.phase) { P.phase = i; if (P.running) say(PHASES[i].toLowerCase()); }
+  } else {
+    scale = .74 + .26 * (.5 - .5 * Math.cos(2 * Math.PI * t / 10));
+    if (s.script) {
+      const n = s.script.length, idx = Math.min(n - 1, Math.floor(t / P.total * n));
+      if (idx !== P.cue) {
+        P.cue = idx; const el = $('#cue'); el.style.opacity = 0;
+        setTimeout(() => { el.textContent = s.script[idx]; el.style.opacity = 1; }, 500);
+        say(s.script[idx]);
+      }
+    }
+  }
+  $('#orb').style.transform = `scale(${scale.toFixed(4)})`;
+}
+function togglePlay(){
+  if (P.done) return;
+  P.running = !P.running;
+  $('#pPlay').innerHTML = P.running ? ICON_PAUSE : ICON_PLAY;
+  if (A.ctx) P.running ? A.ctx.resume() : A.ctx.suspend();
+  if (P.running && 'speechSynthesis' in window) speechSynthesis.resume(); else hush();
+}
+function logSession(){
+  if (P.logged) return; P.logged = true;
+  S.log.push({date: dayKey(), id: P.s.id, mins: Math.max(1, Math.round(P.elapsed / 60))}); save();
+}
+function finish(){
+  P.running = false; P.done = true;
+  if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume();
+  hush(); stopAmbient(P.s.type === 'sound' ? 8 : 3); bell();
+  logSession();
+  const st = streak(), mins = Math.max(1, Math.round(P.elapsed / 60));
+  $('#pDone').innerHTML = `
+    <div class="badge">${st}</div>
+    <h3>Nicely done</h3>
+    <p>${mins} minute${mins === 1 ? '' : 's'} of ${esc(P.s.title)}. You're on a ${st}-day streak.</p>
+    ${P.s.type !== 'sound' ? `<p style="margin-top:22px;font-weight:700">How do you feel now?</p><div class="chips" id="afterMood">${MOODS.map(m => `<button class="chip" data-after="${m.id}">${m.t}</button>`).join('')}</div>` : ''}
+    <button class="cta" id="pFinish">Finish</button>`;
+  $('#pDone').classList.add('show');
+}
+function closePlayer(){
+  cancelAnimationFrame(P.raf);
+  if (!P.done && P.elapsed >= 60) logSession();
+  P.running = false; hush();
+  if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume();
+  stopAmbient(1);
+  $('#player').classList.remove('open');
+  RENDER[tab]();
+}
+
+/* ---------- Onboarding ---------- */
+function initOnboarding(){
+  if (S.onboarded) { $('#onb').classList.add('hide'); return; }
+  const name = $('#onbName'), next = $('#onbNext');
+  name.value = S.name;
+  next.disabled = !name.value.trim();
+  name.addEventListener('input', () => next.disabled = !name.value.trim());
+  name.addEventListener('keydown', e => { if (e.key === 'Enter' && name.value.trim()) next.click(); });
+  next.onclick = () => { S.name = name.value.trim(); showStep(1); };
+  drawGoals(false);
+}
+function drawGoals(fromSettings){
+  $('#onbGoals').innerHTML = GOALS.map(g => `<button class="goal${fromSettings && S.goal === g.id ? ' on' : ''}" data-goal="${g.id}" style="--c:${g.c}"><i></i><div><b>${g.t}</b><span>${g.d}</span></div></button>`).join('');
+  $('#onbDone').disabled = !fromSettings;
+  $('#onbDone').textContent = fromSettings ? 'Save' : 'Start practising';
+}
+function showStep(n){ document.querySelectorAll('.onb .step').forEach(s => s.classList.toggle('on', +s.dataset.step === n)); }
+$('#onbGoals').addEventListener('click', e => {
+  const b = e.target.closest('[data-goal]'); if (!b) return;
+  S.goal = b.dataset.goal;
+  document.querySelectorAll('.goal').forEach(g => g.classList.toggle('on', g === b));
+  $('#onbDone').disabled = false;
+});
+$('#onbDone').onclick = () => { S.onboarded = true; save(); $('#onb').classList.add('hide'); go(tab); };
+
+/* ---------- Events ---------- */
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
+$('#main').addEventListener('click', e => {
+  const mood = e.target.closest('[data-mood]');
+  if (mood) {
+    const k = dayKey();
+    S.moods = S.moods.filter(m => !(m.date === k && m.kind === 'before'));
+    S.moods.push({date: k, kind: 'before', val: mood.dataset.mood}); save();
+    document.querySelectorAll('#moodChips .chip').forEach(c => c.classList.toggle('on', c === mood));
+    showRec(mood.dataset.mood); return;
+  }
+  const cat = e.target.closest('[data-cat]');
+  if (cat) { filter = cat.dataset.cat; document.querySelectorAll('#cats .chip').forEach(c => c.classList.toggle('on', c === cat)); renderGrid(); return; }
+  const open = e.target.closest('[data-open]');
+  if (open) { openSheet(open.dataset.open, open.dataset.mins); return; }
+  if (e.target.closest('#setVoice')) { S.voice = !S.voice; save(); renderProfile(); return; }
+  if (e.target.closest('#setGoal')) { drawGoals(true); showStep(1); $('#onb').classList.remove('hide'); return; }
+  if (e.target.closest('#setInstall') && installPrompt) {
+    installPrompt.prompt();
+    installPrompt.userChoice.finally(() => { installPrompt = null; renderProfile(); });
+    return;
+  }
+  if (e.target.closest('#setReset')) { if (confirm('Clear your name, history and mood log from this device?')) { localStorage.removeItem(KEY); location.reload(); } }
+});
+$('#main').addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; renderGrid(); } });
+$('#sheetBg').onclick = closeSheet;
+$('#sheet').addEventListener('click', e => {
+  const m = e.target.closest('[data-mins]'); if (m) { sel.mins = +m.dataset.mins; drawSheet(); return; }
+  const so = e.target.closest('[data-sound]'); if (so) { sel.sound = so.dataset.sound; drawSheet(); return; }
+  if (e.target.closest('#begin')) startSession();
+});
+$('#pPlay').onclick = togglePlay;
+$('#pClose').onclick = closePlayer;
+$('#pVoice').onclick = () => { S.voice = !S.voice; save(); $('#pVoice').classList.toggle('off', !S.voice); if (!S.voice) hush(); };
+$('#pSound').onclick = () => {
+  const order = Object.keys(SOUNDS), next = order[(order.indexOf(P.sound) + 1) % order.length];
+  P.sound = next; $('#pSound').classList.toggle('off', next === 'none');
+  if (P.running) startAmbient(next); else stopAmbient(.2);
+  if (P.s.type === 'sound' || next !== 'none') { const el = $('#cue'); if (P.s.type !== 'meditate') el.textContent = SOUNDS[next]; }
+};
+$('#pDone').addEventListener('click', e => {
+  const a = e.target.closest('[data-after]');
+  if (a) { S.moods.push({date: dayKey(), kind: 'after', val: a.dataset.after}); save(); document.querySelectorAll('#afterMood .chip').forEach(c => c.classList.toggle('on', c === a)); return; }
+  if (e.target.closest('#pFinish')) closePlayer();
+});
+document.addEventListener('keydown', e => {
+  if (!$('#player').classList.contains('open')) { if (e.key === 'Escape') closeSheet(); return; }
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  if (e.key === 'Escape') closePlayer();
+});
+
+/* ---------- Install (PWA) ---------- */
+let installPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installRow(){
+  if (isStandalone()) return '';
+  if (installPrompt) return `<button id="setInstall"><span>Install app</span><span style="color:var(--sage);font-weight:700">Install ›</span></button>`;
+  if (isIOS()) return `<div><span>Install app</span><span style="color:var(--muted);font-size:13px;text-align:right">Tap Share, then<br>“Add to Home Screen”</span></div>`;
+  return '';
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (tab === 'profile') renderProfile(); });
+addEventListener('appinstalled', () => { installPrompt = null; if (tab === 'profile') renderProfile(); });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+initOnboarding();
+go('today');
+</script>
+</body>
+</html>
