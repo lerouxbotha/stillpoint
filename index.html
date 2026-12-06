@@ -431,6 +431,7 @@ function renderProfile(){
     <h2>Settings</h2>
     <div class="set">
       <button id="setVoice"><span>Voice guidance</span><span class="toggle${S.voice ? ' on' : ''}"></span></button>
+      <button id="setTestVoice"><span>Test voice<small id="voiceInfo" style="display:block;color:var(--muted);font-size:12px;margin-top:2px">${voiceStatus()}</small></span><span style="color:var(--sage);font-weight:700">Play ›</span></button>
       <button id="setGoal"><span>Goal</span><span style="color:var(--muted)">${GOALS.find(g => g.id === S.goal)?.t || ''} ›</span></button>
       ${installRow()}
       <button id="setReset" class="danger">Reset all data</button>
@@ -531,15 +532,18 @@ function bell(){
     o.connect(g).connect(A.master); o.start(t); o.stop(t + 7);
   });
 }
-// iOS only lets speech play once speak() has been called inside a tap, so prime it from the Begin / voice buttons.
-function primeVoice(){
-  if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(''); u.volume = 0;
-  speechSynthesis.speak(u);
+// iOS only lets speech play once speak() has been called inside a tap, so the first line is spoken from the Begin / voice buttons.
+const APP_VERSION = 3;
+const enVoice = () => { const v = 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; return v.find(x => x.lang === 'en-GB' && x.localService) || v.find(x => /^en/i.test(x.lang)) || null; };
+function voiceStatus(){
+  if (!('speechSynthesis' in window)) return `Speech not supported on this browser · v${APP_VERSION}`;
+  const v = enVoice();
+  return `${speechSynthesis.getVoices().length} voices · ${v ? v.name : 'default voice'} · v${APP_VERSION}`;
 }
 function say(text){
   if (!S.voice || !('speechSynthesis' in window) || !text) return;
   const u = new SpeechSynthesisUtterance(text); u.rate = .86; u.pitch = .95; u.volume = .9;
+  const v = enVoice(); u.lang = v ? v.lang : 'en-GB'; if (v) u.voice = v;
   // Safari drops an utterance queued in the same instant as cancel(), so give it a beat.
   if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 120); }
   else speechSynthesis.speak(u);
@@ -565,7 +569,8 @@ function startSession(){
   $('#pSound').classList.toggle('off', P.sound === 'none');
   $('#pVoice').style.visibility = s.type === 'sound' ? 'hidden' : '';
   closeSheet(); pl.classList.add('open');
-  primeVoice(); bell(); startAmbient(P.sound);
+  bell(); startAmbient(P.sound);
+  draw(); // speaks the first line now, inside the tap, so iOS allows the voice
   cancelAnimationFrame(P.raf); P.last = performance.now(); P.raf = requestAnimationFrame(tick);
 }
 const ease = f => .5 - .5 * Math.cos(Math.PI * f);
@@ -678,6 +683,12 @@ $('#main').addEventListener('click', e => {
   const open = e.target.closest('[data-open]');
   if (open) { openSheet(open.dataset.open, open.dataset.mins); return; }
   if (e.target.closest('#setVoice')) { S.voice = !S.voice; save(); renderProfile(); return; }
+  if (e.target.closest('#setTestVoice')) {
+    const was = S.voice; S.voice = true; say('This is your Stillpoint voice. Breathe in, and breathe out.'); S.voice = was;
+    const info = $('#voiceInfo'); info.textContent = voiceStatus() + ' · sent';
+    setTimeout(() => { if ($('#voiceInfo')) $('#voiceInfo').textContent = voiceStatus() + (speechSynthesis.speaking ? ' · speaking' : ' · silent'); }, 1500);
+    return;
+  }
   if (e.target.closest('#setGoal')) { drawGoals(true); showStep(1); $('#onb').classList.remove('hide'); return; }
   if (e.target.closest('#setInstall') && installPrompt) {
     installPrompt.prompt();
@@ -695,7 +706,7 @@ $('#sheet').addEventListener('click', e => {
 });
 $('#pPlay').onclick = togglePlay;
 $('#pClose').onclick = closePlayer;
-$('#pVoice').onclick = () => { S.voice = !S.voice; save(); $('#pVoice').classList.toggle('off', !S.voice); if (!S.voice) hush(); else primeVoice(); };
+$('#pVoice').onclick = () => { S.voice = !S.voice; save(); $('#pVoice').classList.toggle('off', !S.voice); if (!S.voice) hush(); else say('Voice on'); };
 $('#pSound').onclick = () => {
   const order = Object.keys(SOUNDS), next = order[(order.indexOf(P.sound) + 1) % order.length];
   P.sound = next; $('#pSound').classList.toggle('off', next === 'none');
