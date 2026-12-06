@@ -476,6 +476,8 @@ function closeSheet(){ $('#sheet').classList.remove('open'); $('#sheetBg').class
 
 /* ---------- Audio (all generated, no files) ---------- */
 const A = {ctx:null, master:null, amb:null};
+// Play like a media app on iOS 17+, so the silent switch doesn't mute the session.
+if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch {}
 function ac(){
   if (!A.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; A.ctx = new C(); A.master = A.ctx.createGain(); A.master.gain.value = .9; A.master.connect(A.ctx.destination); }
   if (A.ctx.state === 'suspended') A.ctx.resume();
@@ -529,11 +531,18 @@ function bell(){
     o.connect(g).connect(A.master); o.start(t); o.stop(t + 7);
   });
 }
+// iOS only lets speech play once speak() has been called inside a tap, so prime it from the Begin / voice buttons.
+function primeVoice(){
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(''); u.volume = 0;
+  speechSynthesis.speak(u);
+}
 function say(text){
   if (!S.voice || !('speechSynthesis' in window) || !text) return;
-  speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text); u.rate = .86; u.pitch = .95; u.volume = .9;
-  speechSynthesis.speak(u);
+  // Safari drops an utterance queued in the same instant as cancel(), so give it a beat.
+  if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 120); }
+  else speechSynthesis.speak(u);
 }
 const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
 
@@ -556,7 +565,7 @@ function startSession(){
   $('#pSound').classList.toggle('off', P.sound === 'none');
   $('#pVoice').style.visibility = s.type === 'sound' ? 'hidden' : '';
   closeSheet(); pl.classList.add('open');
-  bell(); startAmbient(P.sound);
+  primeVoice(); bell(); startAmbient(P.sound);
   cancelAnimationFrame(P.raf); P.last = performance.now(); P.raf = requestAnimationFrame(tick);
 }
 const ease = f => .5 - .5 * Math.cos(Math.PI * f);
@@ -686,7 +695,7 @@ $('#sheet').addEventListener('click', e => {
 });
 $('#pPlay').onclick = togglePlay;
 $('#pClose').onclick = closePlayer;
-$('#pVoice').onclick = () => { S.voice = !S.voice; save(); $('#pVoice').classList.toggle('off', !S.voice); if (!S.voice) hush(); };
+$('#pVoice').onclick = () => { S.voice = !S.voice; save(); $('#pVoice').classList.toggle('off', !S.voice); if (!S.voice) hush(); else primeVoice(); };
 $('#pSound').onclick = () => {
   const order = Object.keys(SOUNDS), next = order[(order.indexOf(P.sound) + 1) % order.length];
   P.sound = next; $('#pSound').classList.toggle('off', next === 'none');
