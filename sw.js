@@ -1,6 +1,6 @@
 // Stillpoint service worker: keeps the app working offline.
 // Bump VERSION whenever index.html or the icons change so phones pick up the update.
-const VERSION = 'stillpoint-v3';
+const VERSION = 'stillpoint-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

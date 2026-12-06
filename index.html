@@ -532,23 +532,46 @@ function bell(){
     o.connect(g).connect(A.master); o.start(t); o.stop(t + 7);
   });
 }
-// iOS only lets speech play once speak() has been called inside a tap, so the first line is spoken from the Begin / voice buttons.
-const APP_VERSION = 3;
-const enVoice = () => { const v = 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; return v.find(x => x.lang === 'en-GB' && x.localService) || v.find(x => /^en/i.test(x.lang)) || null; };
-function voiceStatus(){
-  if (!('speechSynthesis' in window)) return `Speech not supported on this browser · v${APP_VERSION}`;
-  const v = enVoice();
-  return `${speechSynthesis.getVoices().length} voices · ${v ? v.name : 'default voice'} · v${APP_VERSION}`;
+// Voice: recorded clips (Blake, Envato AI Voice, slow) in voice/, played through the same audio context as the bell.
+// If a clip can't load (e.g. offline before it was cached), the phone's own voice reads the line instead.
+const APP_VERSION = 4;
+const clipId = (s, i) => `${s.id}-${String(i + 1).padStart(2, '0')}`;
+const BREATH_CLIPS = ['breath-in', 'breath-hold', 'breath-out', 'breath-hold'];
+const CLIPS = new Map();
+function loadClip(name){
+  if (!CLIPS.has(name)) CLIPS.set(name, fetch(`voice/${name}.mp3`)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => new Promise((ok, no) => ac().decodeAudioData(b, ok, no)))
+    .catch(e => { CLIPS.delete(name); throw e; }));
+  return CLIPS.get(name);
 }
-function say(text){
-  if (!S.voice || !('speechSynthesis' in window) || !text) return;
+function say(text, clip){
+  if (!S.voice || !text) return;
+  hush();
+  if (!clip) return speak(text);
+  const token = A.voToken;
+  loadClip(clip).then(buf => {
+    if (token !== A.voToken || !S.voice) return;
+    const src = ac().createBufferSource(); src.buffer = buf; src.connect(A.master); src.start(); A.vo = src;
+    src.onended = () => { if (A.vo === src) A.vo = null; };
+  }).catch(() => { if (token === A.voToken) speak(text); });
+}
+function voiceStatus(){ return `Blake (recorded) · v${APP_VERSION}`; }
+// Fallback: the phone's built-in speech.
+const enVoice = () => { const v = 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; return v.find(x => x.lang === 'en-GB' && x.localService) || v.find(x => /^en/i.test(x.lang)) || null; };
+function speak(text){
+  if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text); u.rate = .86; u.pitch = .95; u.volume = .9;
   const v = enVoice(); u.lang = v ? v.lang : 'en-GB'; if (v) u.voice = v;
   // Safari drops an utterance queued in the same instant as cancel(), so give it a beat.
   if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 120); }
   else speechSynthesis.speak(u);
 }
-const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+function hush(){
+  A.voToken = (A.voToken || 0) + 1;
+  if (A.vo) { try { A.vo.stop(); } catch {} A.vo = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
 
 /* ---------- Player ---------- */
 const P = {};
@@ -570,7 +593,8 @@ function startSession(){
   $('#pVoice').style.visibility = s.type === 'sound' ? 'hidden' : '';
   closeSheet(); pl.classList.add('open');
   bell(); startAmbient(P.sound);
-  draw(); // speaks the first line now, inside the tap, so iOS allows the voice
+  (s.script ? s.script.map((_, i) => clipId(s, i)) : s.type === 'breath' ? BREATH_CLIPS : []).forEach(c => loadClip(c).catch(() => {}));
+  draw(); // starts the first line now, inside the tap
   cancelAnimationFrame(P.raf); P.last = performance.now(); P.raf = requestAnimationFrame(tick);
 }
 const ease = f => .5 - .5 * Math.cos(Math.PI * f);
@@ -593,7 +617,7 @@ function draw(){
     const f = pat[i] ? x / pat[i] : 1;
     scale = i === 0 ? .55 + .45 * ease(f) : i === 1 ? 1 : i === 2 ? 1 - .45 * ease(f) : .55;
     $('#phase').innerHTML = `${PHASES[i]}<small>${Math.max(1, Math.ceil(pat[i] - x))}</small>`;
-    if (i !== P.phase) { P.phase = i; if (P.running) say(PHASES[i].toLowerCase()); }
+    if (i !== P.phase) { P.phase = i; if (P.running) say(PHASES[i].toLowerCase(), BREATH_CLIPS[i]); }
   } else {
     scale = .74 + .26 * (.5 - .5 * Math.cos(2 * Math.PI * t / 10));
     if (s.script) {
@@ -601,7 +625,7 @@ function draw(){
       if (idx !== P.cue) {
         P.cue = idx; const el = $('#cue'); el.style.opacity = 0;
         setTimeout(() => { el.textContent = s.script[idx]; el.style.opacity = 1; }, 500);
-        say(s.script[idx]);
+        say(s.script[idx], clipId(s, idx));
       }
     }
   }
@@ -612,7 +636,7 @@ function togglePlay(){
   P.running = !P.running;
   $('#pPlay').innerHTML = P.running ? ICON_PAUSE : ICON_PLAY;
   if (A.ctx) P.running ? A.ctx.resume() : A.ctx.suspend();
-  if (P.running && 'speechSynthesis' in window) speechSynthesis.resume(); else hush();
+  if (!P.running && 'speechSynthesis' in window) speechSynthesis.cancel(); // recorded clips pause and resume with the audio context
 }
 function logSession(){
   if (P.logged) return; P.logged = true;
@@ -684,9 +708,9 @@ $('#main').addEventListener('click', e => {
   if (open) { openSheet(open.dataset.open, open.dataset.mins); return; }
   if (e.target.closest('#setVoice')) { S.voice = !S.voice; save(); renderProfile(); return; }
   if (e.target.closest('#setTestVoice')) {
-    const was = S.voice; S.voice = true; say('This is your Stillpoint voice. Breathe in, and breathe out.'); S.voice = was;
+    const was = S.voice; S.voice = true; say('This is your Stillpoint voice. Breathe in, and breathe out.', 'voice-test'); S.voice = was;
     const info = $('#voiceInfo'); info.textContent = voiceStatus() + ' · sent';
-    setTimeout(() => { if ($('#voiceInfo')) $('#voiceInfo').textContent = voiceStatus() + (speechSynthesis.speaking ? ' · speaking' : ' · silent'); }, 1500);
+    setTimeout(() => { if ($('#voiceInfo')) $('#voiceInfo').textContent = voiceStatus() + (A.vo ? ' · playing' : 'speechSynthesis' in window && speechSynthesis.speaking ? ' · phone voice' : ' · silent'); }, 1500);
     return;
   }
   if (e.target.closest('#setGoal')) { drawGoals(true); showStep(1); $('#onb').classList.remove('hide'); return; }
@@ -706,7 +730,7 @@ $('#sheet').addEventListener('click', e => {
 });
 $('#pPlay').onclick = togglePlay;
 $('#pClose').onclick = closePlayer;
-$('#pVoice').onclick = () => { S.voice = !S.voice; save(); $('#pVoice').classList.toggle('off', !S.voice); if (!S.voice) hush(); else say('Voice on'); };
+$('#pVoice').onclick = () => { S.voice = !S.voice; save(); $('#pVoice').classList.toggle('off', !S.voice); if (!S.voice) hush(); else say('Voice on', 'voice-on'); };
 $('#pSound').onclick = () => {
   const order = Object.keys(SOUNDS), next = order[(order.indexOf(P.sound) + 1) % order.length];
   P.sound = next; $('#pSound').classList.toggle('off', next === 'none');
