@@ -559,9 +559,32 @@ function bell(){
 }
 // Voice: recorded clips (Blake, Envato AI Voice, slow) in voice/, played through the same audio context as the bell.
 // If a clip can't load (e.g. offline before it was cached), the phone's own voice reads the line instead.
-const APP_VERSION = 5;
+const APP_VERSION = 6;
 const clipId = (s, i) => `${s.id}-${String(i + 1).padStart(2, '0')}`;
 const BREATH_CLIPS = ['breath-in', 'breath-hold', 'breath-out', 'breath-hold'];
+// Other ways to say each phase, recorded as breath-in-1.mp3 and so on: in, hold (full), out, hold (empty).
+const BREATH_MORE = [
+  ['breath-in', ['In through the nose', 'Fill up slowly', 'Let the belly rise', 'A fresh breath in', 'Draw it in, nice and easy', 'And in again']],
+  ['breath-hold', ['Hold it gently', 'Stay with it', 'Keep it soft', 'Shoulders loose', 'Just be still']],
+  ['breath-out', ['And let it go', 'Slowly, all the way out', 'Soften, and release', 'Let the shoulders drop', 'Long and easy', 'Like blowing on a dandelion']],
+  ['breath-rest', ['Rest here', 'Stay empty, stay easy', 'Nothing to do', 'Wait for the next breath']],
+];
+// Every line a phase can use in this session, the plain one first. The dandelion belongs to Puff.
+function breathLines(s, i){
+  const [name, more] = BREATH_MORE[i];
+  return [[PHASES[i], BREATH_CLIPS[i]], ...more.map((t, n) => [t, `${name}-${n + 1}`]).filter(([t]) => !/dandelion/.test(t) || who(s) === 'puff')];
+}
+// Plain cues for the first two rounds, then a shuffled deck per phase that never repeats back to back.
+function nextLine(i, round){
+  const all = breathLines(P.s, i);
+  if (round < 2) return P.lastLine[i] = all[0];
+  if (!P.deck[i]?.length) {
+    const d = P.deck[i] = [...all];
+    for (let k = d.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [d[k], d[j]] = [d[j], d[k]]; }
+    if (P.lastLine[i] && d[d.length - 1][1] === P.lastLine[i][1]) d.unshift(d.pop());
+  }
+  return P.lastLine[i] = P.deck[i].pop();
+}
 const CLIPS = new Map();
 function loadClip(name){
   if (!CLIPS.has(name)) CLIPS.set(name, fetch(`voice/${name}.mp3`)
@@ -606,7 +629,7 @@ const ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height=
 const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 function startSession(){
   const s = byId(sel.id);
-  Object.assign(P, {s, total: sel.mins * 60, elapsed: 0, running: true, cue: -1, phase: -1, done: false, logged: false, sound: sel.sound});
+  Object.assign(P, {s, total: sel.mins * 60, elapsed: 0, running: true, cue: -1, phase: -1, done: false, logged: false, sound: sel.sound, deck: [], lastLine: []});
   const pl = $('#player'); pl.style.setProperty('--c', s.color);
   $('#pTitle').textContent = s.title;
   $('#pChar').src = pebSrc(who(s));
@@ -619,7 +642,7 @@ function startSession(){
   $('#pVoice').style.visibility = s.type === 'sound' ? 'hidden' : '';
   closeSheet(); pl.classList.add('open');
   bell(); startAmbient(P.sound);
-  (s.script ? s.script.map((_, i) => clipId(s, i)) : s.type === 'breath' ? BREATH_CLIPS : []).forEach(c => loadClip(c).catch(() => {}));
+  (s.script ? s.script.map((_, i) => clipId(s, i)) : s.type === 'breath' ? s.pattern.flatMap((sec, i) => sec ? breathLines(s, i).map(l => l[1]) : []) : []).forEach(c => loadClip(c).catch(() => {}));
   draw(); // starts the first line now, inside the tap
   cancelAnimationFrame(P.raf); P.last = performance.now(); P.raf = requestAnimationFrame(tick);
 }
@@ -643,7 +666,7 @@ function draw(){
     const f = pat[i] ? x / pat[i] : 1;
     scale = i === 0 ? .55 + .45 * ease(f) : i === 1 ? 1 : i === 2 ? 1 - .45 * ease(f) : .55;
     $('#phase').innerHTML = `${PHASES[i]}<small>${Math.max(1, Math.ceil(pat[i] - x))}</small>`;
-    if (i !== P.phase) { P.phase = i; if (P.running) say(PHASES[i].toLowerCase(), BREATH_CLIPS[i]); }
+    if (i !== P.phase) { P.phase = i; if (P.running) say(...nextLine(i, Math.floor(t / cyc))); }
   } else {
     scale = .74 + .26 * (.5 - .5 * Math.cos(2 * Math.PI * t / 10));
     if (s.script) {

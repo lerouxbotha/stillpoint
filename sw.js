@@ -1,8 +1,10 @@
 // Stillpoint service worker: keeps the app working offline.
-// Bump VERSION whenever index.html, the icons or the characters change so phones pick up the update.
-const VERSION = 'stillpoint-v5';
+// Bump VERSION whenever index.html, the icons, the characters or the breath cues change so phones pick up the update.
+const VERSION = 'stillpoint-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-  ...['moss', 'knot', 'tor', 'ember', 'drift', 'sol', 'puff', 'nox'].map(c => `./characters/${c}.webp`)];
+  ...['moss', 'knot', 'tor', 'ember', 'drift', 'sol', 'puff', 'nox'].map(c => `./characters/${c}.webp`),
+  ...['in', 'hold', 'out'].map(c => `./voice/breath-${c}.mp3`),
+  ...Object.entries({in: 6, hold: 5, out: 6, rest: 4}).flatMap(([c, n]) => Array.from({length: n}, (_, i) => `./voice/breath-${c}-${i + 1}.mp3`))];
 
 self.addEventListener('install', e => {
   // cache: 'reload' skips the browser's HTTP cache so we never store a stale copy
