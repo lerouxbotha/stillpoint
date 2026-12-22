@@ -1,7 +1,8 @@
 // Stillpoint service worker: keeps the app working offline.
-// Bump VERSION whenever index.html or the icons change so phones pick up the update.
-const VERSION = 'stillpoint-v4';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// Bump VERSION whenever index.html, the icons or the characters change so phones pick up the update.
+const VERSION = 'stillpoint-v5';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+  ...['moss', 'knot', 'tor', 'ember', 'drift', 'sol', 'puff', 'nox'].map(c => `./characters/${c}.webp`)];
 
 self.addEventListener('install', e => {
   // cache: 'reload' skips the browser's HTTP cache so we never store a stale copy

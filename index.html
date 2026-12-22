@@ -41,13 +41,29 @@ h2 small{font-size:13px;font-weight:500;color:var(--muted)}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--clay);display:block}
 
 /* hero */
-.hero{margin-top:22px;border-radius:28px;padding:22px;color:#fff;position:relative;overflow:hidden;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--c);text-align:left;width:100%}
+.hero{margin-top:22px;border-radius:28px;padding:22px;color:#fff;position:relative;overflow:hidden;min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--c);text-align:left;width:100%}
 .hero .art{position:absolute;inset:0;opacity:.9}
 .hero > *:not(.art){position:relative}
 .hero .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
 .hero .t{font-size:26px;font-weight:700;margin:6px 0 4px}
 .hero .d{font-size:14px;opacity:.9}
 .hero .go{position:absolute;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+
+/* characters: the felt Pebbles */
+.peb{position:absolute;left:14%;bottom:9%;width:72%;height:74%;object-fit:contain;object-position:50% 100%;pointer-events:none}
+.art .glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 56%,#fffa,#fff0 62%)}
+.hero .peb{left:auto;right:20px;bottom:94px;width:150px;height:138px}
+.hero .glow{background:radial-gradient(circle at calc(100% - 95px) 94px,#fff9,#fff0 115px)}
+.li .peb{left:8%;bottom:10%;width:84%;height:80%}
+.sheet .banner{position:relative}
+.qbtn .dot{position:relative;overflow:hidden}
+.qbtn .dot .peb{left:8%;bottom:6%;width:84%;height:84%}
+.moon .peb{left:22px;bottom:14px;width:128px;height:88px;z-index:1}
+.ask{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ask p{margin:0}
+.ask img{width:56px;height:56px;object-fit:contain;flex:none}
+.hop{animation:hop .5s ease}
+@keyframes hop{0%{transform:none}40%{transform:translateY(-7px) rotate(-3deg)}100%{transform:none}}
 
 /* chips */
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -85,7 +101,7 @@ h2 small{font-size:13px;font-weight:500;color:var(--muted)}
 #app.dark .sub,#app.dark .eyebrow,#app.dark .card .d,#app.dark h2 small{color:var(--night-muted)}
 .list{display:flex;flex-direction:column;gap:10px}
 .li{display:flex;gap:14px;align-items:center;background:var(--night-2);border-radius:18px;padding:12px;text-align:left;width:100%}
-.li .art{width:64px;height:64px;border-radius:14px;background:var(--c);overflow:hidden;flex:none}
+.li .art{position:relative;width:64px;height:64px;border-radius:14px;background:var(--c);overflow:hidden;flex:none}
 .li b{display:block;font-size:15px}.li span{font-size:13px;color:var(--night-muted)}
 .moon{margin:18px 0 4px;height:120px;border-radius:24px;background:radial-gradient(circle at 78% 30%,#f5e9c8 0 22px,transparent 23px),radial-gradient(circle at 74% 26%,var(--night-2) 0 22px,transparent 23px),linear-gradient(160deg,#2a3560,#121a2b);position:relative;overflow:hidden}
 .moon::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 40% 60%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60% 20%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 12% 75%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 52% 85%,#fff7 50%,transparent 51%),radial-gradient(1.2px 1.2px at 88% 70%,#fff7 50%,transparent 51%)}
@@ -142,9 +158,10 @@ nav.tabs svg{width:24px;height:24px}
 .player .pt{font-weight:700;font-size:15px;opacity:.9;text-align:center}
 .stage{position:relative;width:300px;height:300px;margin:auto 0 0;display:grid;place-items:center;flex:none}
 .stage svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.orb{width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffcc,#ffffff40 55%,#ffffff18);box-shadow:0 0 80px #ffffff55, inset 0 0 40px #ffffff40;will-change:transform}
-.phase{position:absolute;text-align:center;font-weight:700;font-size:20px;text-shadow:0 1px 8px #0003}
-.phase small{display:block;font-size:34px;font-weight:600;opacity:.9}
+.orb{display:grid;place-items:center;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffcc,#ffffff40 55%,#ffffff18);box-shadow:0 0 80px #ffffff55, inset 0 0 40px #ffffff40;will-change:transform}
+.orb img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 8px 12px #0003)}
+.phase{position:absolute;bottom:100%;margin-bottom:4px;text-align:center;font-weight:700;font-size:22px;white-space:nowrap;text-shadow:0 1px 8px #0003}
+.phase small{display:inline-block;min-width:1.2em;margin-left:8px;font-size:22px;font-weight:600;opacity:.9;font-variant-numeric:tabular-nums}
 .cue{min-height:72px;max-width:320px;text-align:center;font-size:18px;line-height:1.45;margin:28px 0 auto;transition:opacity .6s}
 .time{display:flex;justify-content:space-between;width:100%;max-width:300px;font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
 .controls{display:flex;align-items:center;gap:28px;margin-top:18px}
@@ -160,12 +177,13 @@ nav.tabs svg{width:24px;height:24px}
 .done .chip{background:#ffffff26;color:#fff;box-shadow:none}
 .done .chip.on{background:#fff;color:#1d2a24}
 .done .cta{background:#fff;color:#1d2a24;max-width:320px}
-.badge{width:96px;height:96px;border-radius:50%;background:#ffffff30;display:grid;place-items:center;font-size:36px;font-weight:700}
+.cheer{width:190px;height:180px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(closest-side,#fff8,#fff0)}
+.cheer img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 8px 12px #0003);animation:hop .7s .3s ease}
 
 /* onboarding */
 .onb{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:56px 26px calc(32px + env(safe-area-inset-bottom));transition:opacity .4s}
 .onb.hide{opacity:0;pointer-events:none}
-.onb .logo{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--bg) 0 14px,var(--sage) 15px 25px,#A8C5B2 26px 36px)}
+.onb .logo{width:150px;height:146px;object-fit:contain;object-position:0 50%}
 .onb h1{margin-top:28px;font-size:34px}
 .onb .step{display:none;flex:1;flex-direction:column}
 .onb .step.on{display:flex;animation:fade .4s}
@@ -207,7 +225,7 @@ nav.tabs svg{width:24px;height:24px}
     </div>
     <div class="stage">
       <svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="none" stroke="#ffffff22" stroke-width="4"/><circle id="ring" cx="150" cy="150" r="140" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="879.65" stroke-dashoffset="879.65"/></svg>
-      <div class="orb" id="orb"></div>
+      <div class="orb" id="orb"><img id="pChar" alt=""></div>
       <div class="phase" id="phase"></div>
     </div>
     <p class="cue" id="cue"></p>
@@ -222,7 +240,7 @@ nav.tabs svg{width:24px;height:24px}
 
   <div class="onb" id="onb">
     <div class="step on" data-step="0">
-      <div class="logo"></div>
+      <img class="logo" src="characters/moss.webp" alt="Moss, a small felt pebble with a sprout">
       <h1>Welcome to Stillpoint</h1>
       <p class="sub">A few quiet minutes a day. Guided meditations, breathwork and sounds for sleep.</p>
       <input id="onbName" placeholder="What should we call you?" maxlength="24" autocomplete="given-name">
@@ -316,6 +334,13 @@ function streak(){
 }
 const totalMins = () => S.log.reduce((a,l) => a + l.mins, 0);
 
+/* ---------- Characters ---------- */
+const WHO = {arrive:'moss', even:'moss', knot:'knot', desk:'tor', warm:'ember', noting:'drift', tide:'sol', box:'puff'};
+const who = s => WHO[s.id] || 'nox'; // Nox looks after everything to do with sleep
+const nameOf = c => c[0].toUpperCase() + c.slice(1);
+const pebSrc = c => `characters/${c}.webp`;
+const peb = c => `<img class="peb" src="${pebSrc(c)}" alt="">`;
+
 /* ---------- Art (generative, deterministic per session) ---------- */
 function hash(str){ let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function art(s){
@@ -328,10 +353,9 @@ function art(s){
     for (let i = 0; i < 4; i++) { const y = 40 + i*14; shapes += `<path d="M-5 ${y} Q 25 ${y-10-r()*8} 50 ${y} T 105 ${y}" stroke="#fff" stroke-width="3" fill="none" opacity="${0.15 + i*0.08}"/>`; }
   } else {
     for (let i = 0; i < 3; i++) shapes += `<circle cx="${15 + r()*70}" cy="${15 + r()*70}" r="${18 + r()*26}" fill="#fff" opacity="${0.1 + r()*0.14}"/>`;
-    shapes += `<circle cx="${30 + r()*40}" cy="${30 + r()*40}" r="10" fill="#fff" opacity=".55"/>`;
   }
   if (s.night) shapes += `<circle cx="78" cy="22" r="7" fill="#F5E9C8" opacity=".85"/>`;
-  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">${shapes}</svg>`;
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">${shapes}</svg><div class="glow"></div>${peb(who(s))}`;
 }
 const label = s => ({meditate:'Meditation', breath:'Breathwork', sound:'Soundscape'})[s.type];
 const range = s => s.mins.length > 1 ? `${s.mins[0]}–${s.mins[s.mins.length-1]} min` : `${s.mins[0]} min`;
@@ -363,19 +387,20 @@ function renderToday(){
     </button>
     <h2>Check in</h2>
     <div class="checkin">
-      <p>How are you arriving today?</p>
+      <div class="ask"><img id="moodPeb" src="${pebSrc(todayMood ? moodPeb(todayMood.val) : 'moss')}" alt=""><p>How are you arriving today?</p></div>
       <div class="chips" id="moodChips">${MOODS.map(m => `<button class="chip${todayMood && todayMood.val === m.id ? ' on' : ''}" data-mood="${m.id}">${m.t}</button>`).join('')}</div>
       <div class="rec" id="moodRec"></div>
     </div>
     <h2>Quick reset</h2>
     <div class="quick">
-      <button class="qbtn" data-open="even" data-mins="1" style="--c:${PALETTE.teal}"><span class="dot"></span><div><b>1-min breath</b><span>Even breathing</span></div></button>
-      <button class="qbtn" data-open="s-rain" style="--c:#4B5D7A"><span class="dot"></span><div><b>Sleep sounds</b><span>Rain, ocean, wind</span></div></button>
+      <button class="qbtn" data-open="even" data-mins="1" style="--c:#A8C5B2"><span class="dot">${peb('moss')}</span><div><b>1-min breath</b><span>Even breathing</span></div></button>
+      <button class="qbtn" data-open="s-rain" style="--c:#C5CCDA"><span class="dot">${peb('nox')}</span><div><b>Sleep sounds</b><span>Rain, ocean, wind</span></div></button>
     </div>
     ${goalRow.length ? `<h2>For you <small>${GOALS.find(g => g.id === S.goal)?.t || ''}</small></h2><div class="row">${goalRow.map(card).join('')}</div>` : ''}
   `;
   if (todayMood) showRec(todayMood.val);
 }
+const moodPeb = id => who(byId(MOODS.find(m => m.id === id).rec));
 function showRec(moodId){
   const m = MOODS.find(x => x.id === moodId), s = byId(m.rec), el = $('#moodRec');
   el.innerHTML = `${m.why} <button data-open="${s.id}">Try ${s.title} →</button>`;
@@ -401,7 +426,7 @@ function renderSleep(){
   const sounds = SESSIONS.filter(s => s.type === 'sound');
   $('#v-sleep').innerHTML = `
     <div class="eyebrow">Tonight</div><h1>Wind down</h1>
-    <div class="moon"></div>
+    <div class="moon">${peb('nox')}</div>
     <h2>Sleep practices</h2>
     <div class="list">${winds.map(li).join('')}</div>
     <h2>Soundscapes <small>with sleep timer</small></h2>
@@ -464,8 +489,8 @@ function drawSheet(){
   const minsOpts = [...new Set([...s.mins, sel.mins])].sort((a,b) => a-b);
   $('#sheet').innerHTML = `
     <div class="grab"></div>
-    <div class="banner" style="--c:${s.color}">${art(s)}</div>
-    <div class="eyebrow">${label(s)}</div>
+    <div class="banner art" style="--c:${s.color}">${art(s)}</div>
+    <div class="eyebrow">${label(s)} with ${nameOf(who(s))}</div>
     <h3>${s.title}</h3>
     <p class="sub">${s.desc}</p>
     <div class="lbl">${s.type === 'sound' ? 'Sleep timer' : 'Length'}</div>
@@ -534,7 +559,7 @@ function bell(){
 }
 // Voice: recorded clips (Blake, Envato AI Voice, slow) in voice/, played through the same audio context as the bell.
 // If a clip can't load (e.g. offline before it was cached), the phone's own voice reads the line instead.
-const APP_VERSION = 4;
+const APP_VERSION = 5;
 const clipId = (s, i) => `${s.id}-${String(i + 1).padStart(2, '0')}`;
 const BREATH_CLIPS = ['breath-in', 'breath-hold', 'breath-out', 'breath-hold'];
 const CLIPS = new Map();
@@ -584,8 +609,9 @@ function startSession(){
   Object.assign(P, {s, total: sel.mins * 60, elapsed: 0, running: true, cue: -1, phase: -1, done: false, logged: false, sound: sel.sound});
   const pl = $('#player'); pl.style.setProperty('--c', s.color);
   $('#pTitle').textContent = s.title;
+  $('#pChar').src = pebSrc(who(s));
   $('#pDone').classList.remove('show');
-  $('#cue').textContent = s.type === 'breath' ? 'Follow the circle.' : s.type === 'sound' ? `${SOUNDS[s.sound]} · fades out after ${sel.mins} min` : '';
+  $('#cue').textContent = s.type === 'breath' ? `Breathe with ${nameOf(who(s))}.` : s.type === 'sound' ? `${SOUNDS[s.sound]} · fades out after ${sel.mins} min` : '';
   $('#phase').innerHTML = '';
   $('#pPlay').innerHTML = ICON_PAUSE;
   $('#pVoice').classList.toggle('off', !S.voice);
@@ -649,7 +675,7 @@ function finish(){
   logSession();
   const st = streak(), mins = Math.max(1, Math.round(P.elapsed / 60));
   $('#pDone').innerHTML = `
-    <div class="badge">${st}</div>
+    <div class="cheer"><img src="${pebSrc(who(P.s))}" alt=""></div>
     <h3>Nicely done</h3>
     <p>${mins} minute${mins === 1 ? '' : 's'} of ${esc(P.s.title)}. You're on a ${st}-day streak.</p>
     ${P.s.type !== 'sound' ? `<p style="margin-top:22px;font-weight:700">How do you feel now?</p><div class="chips" id="afterMood">${MOODS.map(m => `<button class="chip" data-after="${m.id}">${m.t}</button>`).join('')}</div>` : ''}
@@ -700,7 +726,9 @@ $('#main').addEventListener('click', e => {
     S.moods = S.moods.filter(m => !(m.date === k && m.kind === 'before'));
     S.moods.push({date: k, kind: 'before', val: mood.dataset.mood}); save();
     document.querySelectorAll('#moodChips .chip').forEach(c => c.classList.toggle('on', c === mood));
-    showRec(mood.dataset.mood); return;
+    showRec(mood.dataset.mood);
+    const pic = $('#moodPeb'); pic.src = pebSrc(moodPeb(mood.dataset.mood));
+    pic.classList.remove('hop'); void pic.offsetWidth; pic.classList.add('hop'); return;
   }
   const cat = e.target.closest('[data-cat]');
   if (cat) { filter = cat.dataset.cat; document.querySelectorAll('#cats .chip').forEach(c => c.classList.toggle('on', c === cat)); renderGrid(); return; }
